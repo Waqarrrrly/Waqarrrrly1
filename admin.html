@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة تحكم وقار | WAQAR</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --card: #ffffff;
+      --ink: #2b2118;
+      --muted: #6e5f52;
+      --accent: #3d2817;
+      --accent-2: #b58d5c;
+      --danger: #9b2c2c;
+      --border: #e5ddd2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 20px;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.04);
+    }
+    h1, h2 { margin: 0 0 12px; font-size: 1.25rem; }
+    .hint { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.85rem; margin-bottom: 6px; color: var(--muted); }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--ink);
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+    }
+    button.secondary { background: var(--accent-2); color: #fff; }
+    button.danger { background: var(--danger); color: #fff; }
+    button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--border); }
+    #status { font-size: 0.9rem; color: var(--muted); }
+    .preview {
+      margin-top: 10px;
+      width: 96px;
+      height: 96px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-top: 10px;
+      background: #fcfaf7;
+    }
+    .item-left { display: flex; align-items: center; gap: 12px; }
+    .item img { width: 58px; height: 58px; object-fit: cover; border-radius: 8px; background: #eee; }
+    .item-title { font-weight: 700; }
+    .item-meta { font-size: 0.85rem; color: var(--muted); }
+    .actions { display: flex; gap: 8px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="lockCard" class="card">
+      <h1>دخول لوحة تحكم وقار</h1>
+      <p class="hint">أدخل رمز الدخول للوصول إلى إدارة المنتجات.</p>
+      <label for="passInput">رمز الدخول</label>
+      <input id="passInput" type="password" placeholder="أدخل الرمز" />
+      <div class="row">
+        <button id="unlockBtn" type="button">دخول</button>
+        <span id="lockMsg" class="hint" style="margin:0;"></span>
+      </div>
+    </div>
+
+    <div id="panel" class="hidden">
+      <div class="card">
+        <h2>إضافة / تعديل عطر</h2>
+        <p class="hint">أي إضافة أو تعديل أو حذف هنا يزامن مباشرة مع مجموعة <code>products</code> في Firestore.</p>
+        <input type="hidden" id="editId" />
+        <div class="grid">
+          <div>
+            <label for="nameInput">اسم العطر *</label>
+            <input id="nameInput" type="text" placeholder="مثال: Hugo" required />
+          </div>
+          <div>
+            <label for="categoryInput">الفئة</label>
+            <select id="categoryInput">
+              <option value="انتعاش وطبيعة">انتعاش وطبيعة</option>
+              <option value="شرقي وخشبي">شرقي وخشبي</option>
+              <option value="رسمي وفاخر">رسمي وفاخر</option>
+              <option value="يومي">يومي</option>
+            </select>
+          </div>
+          <div>
+            <label for="badgeInput">شارة / وصف قصير</label>
+            <input id="badgeInput" type="text" placeholder="مثال: New" />
+          </div>
+          <div>
+            <label for="price50Input">سعر 50ml (د.ل) *</label>
+            <input id="price50Input" type="number" min="0" step="any" placeholder="مثال: 375" required />
+          </div>
+          <div>
+            <label for="price100Input">سعر 100ml (د.ل)</label>
+            <input id="price100Input" type="number" min="0" step="any" placeholder="اختياري" />
+          </div>
+          <div>
+            <label for="imageInput">صورة المنتج</label>
+            <input id="imageInput" type="file" accept="image/*" />
+          </div>
+        </div>
+        <img id="previewImg" class="preview" alt="معاينة الصورة" />
+        <div style="margin-top:12px;">
+          <label for="notesInput">ملاحظات / مكونات</label>
+          <textarea id="notesInput" rows="2" placeholder="مثال: كحول، أخشاب، حمضيات"></textarea>
+        </div>
+        <div class="row">
+          <button id="saveBtn" type="button">حفظ ونشر فوراً</button>
+          <button id="resetBtn" type="button" class="ghost">تفريغ الحقول</button>
+          <span id="status"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>المنتجات المنشورة</h2>
+        <div id="list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, doc, updateDoc, deleteDoc,
+      onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const PASSCODE = "Waqar#2026!";
+
+    // استبدل قيم التهيئة ببيانات تطبيقك من Firebase Console إذا لزم الأمر مع الإبقاء على projectId: "waqarrrly"
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "waqarrrrly.firebaseapp.com",
+      projectId: "waqarrrrly",
+      storageBucket: "waqarrrrly.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const productsRef = collection(db, "products");
+
+    const lockCard = document.getElementById("lockCard");
+    const panel = document.getElementById("panel");
+    const passInput = document.getElementById("passInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const lockMsg = document.getElementById("lockMsg");
+
+    const editId = document.getElementById("editId");
+    const nameInput = document.getElementById("nameInput");
+    const categoryInput = document.getElementById("categoryInput");
+    const badgeInput = document.getElementById("badgeInput");
+    const price50Input = document.getElementById("price50Input");
+    const price100Input = document.getElementById("price100Input");
+    const imageInput = document.getElementById("imageInput");
+    const notesInput = document.getElementById("notesInput");
+    const previewImg = document.getElementById("previewImg");
+    const saveBtn = document.getElementById("saveBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const statusEl = document.getElementById("status");
+    const listEl = document.getElementById("list");
+
+    let currentImageData = "";
+    let cachedProducts = [];
+
+    function unlock() {
+      if (passInput.value === PASSCODE) {
+        lockCard.classList.add("hidden");
+        panel.classList.remove("hidden");
+        startListener();
+      } else {
+        lockMsg.textContent = "رمز الدخول غير صحيح.";
+      }
+    }
+
+    unlockBtn.addEventListener("click", unlock);
+    passInput.addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(); });
+
+    function compressImage(file, maxWidth = 700, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    imageInput.addEventListener("change", async () => {
+      const file = imageInput.files?.[0];
+      if (!file) return;
+      statusEl.textContent = "جاري تجهيز الصورة...";
+      try {
+        currentImageData = await compressImage(file);
+        previewImg.src = currentImageData;
+        previewImg.style.display = "block";
+        statusEl.textContent = "تم تجهيز الصورة.";
+      } catch {
+        statusEl.textContent = "تعذر قراءة الصورة، جرّب ملفاً آخر.";
+      }
+    });
+
+    function resetForm() {
+      editId.value = "";
+      nameInput.value = "";
+      categoryInput.value = "انتعاش وطبيعة";
+      badgeInput.value = "";
+      price50Input.value = "";
+      price100Input.value = "";
+      notesInput.value = "";
+      imageInput.value = "";
+      currentImageData = "";
+      previewImg.src = "";
+      previewImg.style.display = "none";
+      statusEl.textContent = "";
+    }
+
+    resetBtn.addEventListener("click", resetForm);
+
+    saveBtn.addEventListener("click", async () => {
+      const name = nameInput.value.trim();
+      const p50 = Number(price50Input.value);
+      const p100 = price100Input.value ? Number(price100Input.value) : null;
+
+      if (!name || !Number.isFinite(p50) || p50 <= 0) {
+        alert("يرجى إدخال اسم العطر وسعر 50ml صحيح.");
+        return;
+      }
+
+      saveBtn.disabled = true;
+      statusEl.textContent = "جاري الحفظ...";
+
+      const existing = cachedProducts.find((x) => x.id === editId.value);
+      const payload = {
+        name,
+        category: categoryInput.value,
+        badge: badgeInput.value.trim(),
+        prices: { "50ml": p50, ...(p100 ? { "100ml": p100 } : {}) },
+        notes: notesInput.value.trim(),
+        image: currentImageData || existing?.image || "",
+        updatedAt: serverTimestamp()
+      };
+
+      try {
+        if (editId.value) {
+          await updateDoc(doc(db, "products", editId.value), payload);
+          statusEl.textContent = "تم التعديل وظهرت في الموقع.";
+        } else {
+          await addDoc(productsRef, { ...payload, createdAt: serverTimestamp() });
+          statusEl.textContent = "تمت الإضافة وظهرت في الموقع.";
+          resetForm();
+        }
+      } catch (err) {
+        statusEl.textContent = "فشل الحفظ: " + (err?.code || err?.message || "خطأ غير معروف");
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    function renderList(items) {
+      listEl.innerHTML = "";
+      if (!items.length) {
+        listEl.innerHTML = '<p class="hint">لا توجد منتجات منشورة بعد.</p>';
+        return;
+      }
+      for (const item of items) {
+        const row = document.createElement("div");
+        row.className = "item";
+        const price = item.prices?.["50ml"] ?? "";
+        row.innerHTML = `
+          <div class="item-left">
+            <img src="${item.image || ""}" alt="${item.name || ""}" />
+            <div>
+              <div class="item-title">${item.name || ""}</div>
+              <div class="item-meta">${item.category || ""} ${price ? "• " + price + " د.ل" : ""}</div>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" class="secondary" data-edit="${item.id}">تعديل</button>
+            <button type="button" class="danger" data-del="${item.id}">حذف</button>
+          </div>
+        `;
+        listEl.appendChild(row);
+      }
+
+      listEl.querySelectorAll("[data-edit]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = cachedProducts.find((x) => x.id === btn.dataset.edit);
+          if (!item) return;
+          editId.value = item.id;
+          nameInput.value = item.name || "";
+          categoryInput.value = item.category || "انتعاش وطبيعة";
+          badgeInput.value = item.badge || "";
+          price50Input.value = item.prices?.["50ml"] ?? "";
+          price100Input.value = item.prices?.["100ml"] ?? "";
+          notesInput.value = item.notes || "";
+          currentImageData = item.image || "";
+          if (currentImageData) {
+            previewImg.src = currentImageData;
+            previewImg.style.display = "block";
+          } else {
+            previewImg.style.display = "none";
+          }
+          statusEl.textContent = "وضع التعديل مفعّل.";
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      listEl.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("هل تريد حذف هذا المنتج نهائياً؟")) return;
+          try {
+            await deleteDoc(doc(db, "products", btn.dataset.del));
+            statusEl.textContent = "تم حذف المنتج.";
+          } catch (err) {
+            statusEl.textContent = "فشل الحذف: " + (err?.code || err?.message || "");
+          }
+        });
+      });
+    }
+
+    function startListener() {
+      onSnapshot(productsRef, (snap) => {
+        cachedProducts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderList(cachedProducts);
+      }, (err) => {
+        statusEl.textContent = "تعذر قراءة المنتجات: " + (err?.code || err?.message || "");
+      });
+    }
+  </script>
+</body>
+</html>
