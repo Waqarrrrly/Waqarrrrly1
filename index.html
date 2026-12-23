@@ -414,7 +414,7 @@
       </p>
       <div class="hero-cta">
         <a href="#collection" class="btn btn-gold">استكشف العطور</a>
-        <button class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.45);" onclick="openProduct(products[0].id)">أكثر عطر طلباً</button>
+        <button class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.45);" onclick="if(window.products[0]) openProduct(window.products[0].id)">أكثر عطر طلباً</button>
       </div>
     </div>
   </section>
@@ -492,7 +492,7 @@
   </section>
 
   <footer>
-    وقار (WAQAR) • جميع الحقوق محفوظة — جاهز للربط بلوحة الإدارة (<code>admin.html</code>)
+    وقار (WAQAR) • جميع الحقوق محفوظة
   </footer>
 
   <!-- Cart Drawer -->
@@ -559,229 +559,10 @@
   <script>
     const WHATSAPP_NUMBER = "218910000000"; // غيّر لرقم وقار الرسمي بصيغة دولية بدون +
 
-    const products = [
+    window.products = [
       {
         id: "waqar-oud-01",
         name: "وقار الأرز المعتّق",
         category: "عود وخشب",
         badge: "الأكثر طلباً",
         notes: "الافتتاحية: هيل، خشب الأرز • القلب: عنبر دافئ • القاعدة: عود كمبودي، مسك",
-        prices: { "50ml": 185, "100ml": 290 },
-        image: "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: "waqar-amber-02",
-        name: "ليالي ريزا الذهبية",
-        category: "شرقي فاخر",
-        badge: "إصدار خاص",
-        notes: "الافتتاحية: زعفران، قرفة • القلب: لبان، ورد • القاعدة: فانيليا مدخنة، صندل",
-        prices: { "50ml": 170, "100ml": 265 },
-        image: "https://images.unsplash.com/photo-1615634260167-c8cdede054de?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: "waqar-green-03",
-        name: "ندى الشلال",
-        category: "انتعاش وطبيعة",
-        badge: "جديد",
-        notes: "الافتتاحية: برغموت، نعناع بري • القلب: أوراق تين • القاعدة: نجيل الهند، أخشاب فاتحة",
-        prices: { "50ml": 150, "100ml": 235 },
-        image: "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: "waqar-gift-04",
-        name: "صندوق الوقار الملكي",
-        category: "هدايا",
-        badge: "طقم إهداء",
-        notes: "زجاجتان 100ml + مبخرة خشبية صغيرة + بطاقة إهداء فاخرة.",
-        prices: { "طقم كامل": 460 },
-        image: "https://images.unsplash.com/photo-1587017539504-67cfbddac569?auto=format&fit=crop&w=800&q=80"
-      }
-    ];
-
-    let state = {
-      cat: "الكل",
-      search: "",
-      cart: JSON.parse(localStorage.getItem("waqar_cart") || "[]"),
-      activeProduct: null,
-      activeSize: null
-    };
-
-    function saveCart() {
-      localStorage.setItem("waqar_cart", JSON.stringify(state.cart));
-      updateCartBadge();
-    }
-
-    function updateCartBadge() {
-      const count = state.cart.reduce((sum, item) => sum + item.qty, 0);
-      document.getElementById("cartCount").textContent = count;
-    }
-
-    function renderProducts() {
-      const grid = document.getElementById("productsGrid");
-      const q = state.search.trim().toLowerCase();
-      const filtered = products.filter(p => {
-        const matchCat = state.cat === "الكل" || p.category === state.cat;
-        const matchQ = !q || p.name.toLowerCase().includes(q) || p.notes.toLowerCase().includes(q);
-        return matchCat && matchQ;
-      });
-
-      grid.innerHTML = filtered.map(p => {
-        const firstSize = Object.keys(p.prices)[0];
-        const firstPrice = p.prices[firstSize];
-        return `
-          <article class="card">
-            <div class="card-img" onclick="openProduct('${p.id}')">
-              ${p.badge ? `<span class="badge">${p.badge}</span>` : ""}
-              <img src="${p.image}" alt="${p.name}">
-            </div>
-            <div class="card-body">
-              <span class="card-cat">${p.category}</span>
-              <h3 class="card-title">${p.name}</h3>
-              <p class="card-notes">${p.notes}</p>
-              <div class="card-foot">
-                <span class="price">يبدأ من ${firstPrice} د.ل</span>
-                <button class="btn btn-wood" onclick="addToCart('${p.id}', '${firstSize}')">أضف (${firstSize})</button>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("") || `<p style="color:var(--ink-muted)">لا توجد عطور مطابقة لبحثك.</p>`;
-    }
-
-    function addToCart(id, size) {
-      const p = products.find(x => x.id === id);
-      if (!p) return;
-      const price = p.prices[size];
-      const existing = state.cart.find(i => i.id === id && i.size === size);
-      if (existing) existing.qty += 1;
-      else state.cart.push({ id, name: p.name, size, price, image: p.image, qty: 1 });
-      saveCart();
-      renderCart();
-      toggleCart(true);
-    }
-
-    function changeQty(index, delta) {
-      state.cart[index].qty += delta;
-      if (state.cart[index].qty <= 0) state.cart.splice(index, 1);
-      saveCart();
-      renderCart();
-    }
-
-    function renderCart() {
-      const wrap = document.getElementById("cartItems");
-      if (!state.cart.length) {
-        wrap.innerHTML = `<p style="color:var(--ink-muted);padding:16px 0;">السلة فارغة حالياً.</p>`;
-      } else {
-        wrap.innerHTML = state.cart.map((item, idx) => `
-          <div class="cart-item">
-            <img src="${item.image}" alt="${item.name}">
-            <div style="flex:1">
-              <strong style="display:block">${item.name}</strong>
-              <small style="color:var(--ink-muted)">${item.size} • ${item.price} د.ل</small>
-            </div>
-            <div class="qty-box">
-              <button onclick="changeQty(${idx}, -1)">-</button>
-              <span>${item.qty}</span>
-              <button onclick="changeQty(${idx}, 1)">+</button>
-            </div>
-          </div>
-        `).join("");
-      }
-
-      const subtotal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
-      const cityEl = document.getElementById("citySelect");
-      const shipping = state.cart.length ? Number(cityEl.selectedOptions[0].dataset.fee) : 0;
-
-      document.getElementById("subtotalText").textContent = `${subtotal} د.ل`;
-      document.getElementById("shippingText").textContent = `${shipping} د.ل`;
-      document.getElementById("totalText").textContent = `${subtotal + shipping} د.ل`;
-    }
-
-    function toggleCart(open) {
-      document.getElementById("cartBackdrop").classList.toggle("open", open);
-      if (open) renderCart();
-    }
-
-    function openProduct(id) {
-      const p = products.find(x => x.id === id);
-      if (!p) return;
-      state.activeProduct = p;
-      const sizes = Object.keys(p.prices);
-      state.activeSize = sizes[0];
-
-      document.getElementById("modalImg").src = p.image;
-      document.getElementById("modalCat").textContent = p.category;
-      document.getElementById("modalTitle").textContent = p.name;
-      document.getElementById("modalNotes").textContent = p.notes;
-
-      const sizesWrap = document.getElementById("modalSizes");
-      sizesWrap.innerHTML = sizes.map((s, i) => `
-        <button class="size-btn ${i === 0 ? "active" : ""}" onclick="selectSize('${s}', this)">${s}</button>
-      `).join("");
-
-      updateModalPrice();
-      document.getElementById("modalBackdrop").classList.add("open");
-    }
-
-    function selectSize(size, btn) {
-      state.activeSize = size;
-      document.querySelectorAll(".size-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      updateModalPrice();
-    }
-
-    function updateModalPrice() {
-      const price = state.activeProduct.prices[state.activeSize];
-      document.getElementById("modalPrice").textContent = `${price} د.ل`;
-      document.getElementById("modalAddBtn").onclick = () => {
-        addToCart(state.activeProduct.id, state.activeSize);
-        closeModal();
-      };
-    }
-
-    function closeModal() {
-      document.getElementById("modalBackdrop").classList.remove("open");
-    }
-
-    function sendWhatsAppOrder() {
-      if (!state.cart.length) return alert("أضف عطراً واحداً على الأقل للسلة.");
-      const name = document.getElementById("custName").value.trim();
-      const phone = document.getElementById("custPhone").value.trim();
-      const cityEl = document.getElementById("citySelect");
-      const city = cityEl.value;
-      const shipping = Number(cityEl.selectedOptions[0].dataset.fee);
-      const address = document.getElementById("custAddress").value.trim();
-
-      if (!name || !phone || !address) {
-        return alert("عبي الاسم ورقم الهاتف والعنوان باش يوصلك الطلب.");
-      }
-
-      const subtotal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
-      const lines = state.cart.map(i => `- ${i.name} (${i.size}) × ${i.qty} = ${i.price * i.qty} د.ل`).join("\n");
-      const msg =
-        `طلب جديد من متجر وقار (WAQAR)\n\n` +
-        `الاسم: ${name}\nالهاتف: ${phone}\nالمدينة: ${city}\nالعنوان: ${address}\n\n` +
-        `المنتجات:\n${lines}\n\n` +
-        `المجموع: ${subtotal} د.ل\nالتوصيل: ${shipping} د.ل\nالإجمالي: ${subtotal + shipping} د.ل`;
-
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
-    }
-
-    document.getElementById("filters").addEventListener("click", (e) => {
-      if (!e.target.classList.contains("chip")) return;
-      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-      e.target.classList.add("active");
-      state.cat = e.target.dataset.cat;
-      renderProducts();
-    });
-
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-      state.search = e.target.value;
-      renderProducts();
-    });
-
-    updateCartBadge();
-    renderProducts();
-  </script>
-</body>
-</html>
